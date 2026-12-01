@@ -45,13 +45,13 @@
     <p><a href="../projets.html">← Tous les projets</a></p>
 
     <h1>SpoolBox – le portail des fichiers de production</h1>
-    <p><strong>SpoolBox est une application de bureau qui donne aux opérateurs de l'atelier un accès unique aux fichiers d'impression et aux informations dont ils ont besoin pour produire.</strong> Elle remplace des recherches dans plusieurs dossiers et des transmissions manuelles par un seul écran, fiable et à jour. Je la développe depuis février 2026 ; elle est utilisée en production depuis l'été 2026.</p>
+    <p><strong>SpoolBox est une application de bureau qui donne aux opérateurs de l'atelier un accès unique aux fichiers d'impression et aux informations dont ils ont besoin pour produire.</strong> Elle remplace des recherches dans plusieurs dossiers et des transmissions manuelles par un seul écran, fiable et à jour. Je la développe depuis février 2026 ; elle est utilisée en production depuis fin juin 2026.</p>
 
     <dl class="fiche">
       <dt>Cadre</dt>
       <dd>Alternance chez 3ma group, équipe Desktop</dd>
       <dt>Dates</dt>
-      <dd>Depuis février 2026 – en production depuis juillet 2026, évolutions en cours</dd>
+      <dd>Depuis février 2026 – en production depuis fin juin 2026, évolutions en cours</dd>
       <dt>Équipe</dt>
       <dd>Je suis le développeur de l'application. Mon maître d'alternance en est le Product Owner, et les autres développeurs de l'équipe relisent mon code.</dd>
       <dt>Technologies</dt>
@@ -78,7 +78,7 @@
         <li><strong>Explorateur de fichiers intégré</strong> : chaque fichier du dossier affiche son état, et l'opérateur peut l'ouvrir ou le copier sans quitter l'application.</li>
         <li><strong>Fiche de travail</strong> (ordre de fabrication) générée en PDF et ouverte en un clic, avec ses informations clés (format, papier, grammage, parcours dans les ateliers).</li>
         <li><strong>Impression groupée</strong> : on sélectionne plusieurs dossiers et l'application imprime les bons documents, selon des règles configurables.</li>
-        <li><strong>États du dossier</strong> (à faire, en cours, en attente, terminé), modifiables directement depuis la liste, sur un ou plusieurs dossiers, avec un historique des actions.</li>
+        <li><strong>États du dossier</strong> (à faire, en cours, terminé), modifiables directement depuis la liste, sur un ou plusieurs dossiers, avec un historique des actions.</li>
         <li><strong>Traitement automatique chaque nuit</strong> : archivage des dossiers terminés ou inactifs et synchronisation des états avec l'ERP de production.</li>
       </ul>
       <figure>
@@ -101,9 +101,9 @@
     <section>
       <h2>Défis techniques et solutions</h2>
 
-      <h3>Passer d'un chargement de 15 secondes à moins d'une seconde</h3>
-      <p>Le premier retour des utilisateurs a été clair : <strong>le chargement était trop long</strong>. L'application interrogeait l'ERP <strong>une fois par dossier</strong>, à l'intérieur d'une boucle. Plus il y avait de dossiers, plus c'était lent : l'écran mettait environ 15 secondes à s'afficher.</p>
-      <p>J'ai réorganisé le traitement : l'application rassemble d'abord toutes les références utiles, les récupère <strong>en une seule requête</strong>, puis les range dans un dictionnaire pour les retrouver instantanément pendant la boucle. Résultat : <strong>moins d'une seconde</strong> de chargement.</p>
+      <h3>Diviser le temps de chargement par deux, puis par trois</h3>
+      <p>Le premier retour des utilisateurs a été clair : <strong>le chargement était trop long</strong>. L'application interrogeait l'ERP <strong>une fois par dossier</strong>, à l'intérieur d'une boucle. Plus il y avait de dossiers, plus c'était lent : l'écran mettait <strong>15 secondes</strong> à s'afficher au premier démarrage, quand le serveur n'était pas encore sollicité, et 8 secondes ensuite.</p>
+      <p>J'ai réorganisé le traitement : l'application rassemble d'abord toutes les références utiles, les récupère <strong>en une seule requête</strong>, puis les range dans un dictionnaire pour les retrouver instantanément pendant la boucle. Résultat : le premier chargement passe de 15 à <strong>8 secondes</strong>, et les suivants de 8 à <strong>2 ou 3 secondes</strong>.</p>
       <figure>
         <img src="../images/spoolbox/optimisation.webp" alt="Extrait de code C# annoté en quatre étapes : sélection des références utiles, récupération globale des dossiers, transformation en dictionnaire, recherche rapide dans la boucle avec TryGetValue." width="1470" height="813" loading="lazy">
         <figcaption>Le code après optimisation : une seule récupération (2), un dictionnaire (3) et une recherche directe dans la boucle (4).</figcaption>
@@ -113,18 +113,18 @@
       <p>Les fiches de travail en PDF sont produites par un moteur de composition qui ne fonctionne qu'avec l'ancien <strong>.NET Framework 4.8</strong>, en 32 bits, alors que SpoolBox est en <strong>.NET 10</strong>. Avec un collègue, nous avons mis en place une <strong>API web</strong> : SpoolBox lui demande une fiche, l'API lance un petit programme séparé qui génère le PDF, avec un délai maximal. J'ai ensuite ajouté un écran de chargement et le nettoyage automatique des anciens PDF. J'en parle plus en détail dans ma <a href="../veille.html">veille sur .NET</a>.</p>
 
       <h3>Imprimer les bons documents, sans les coder en dur</h3>
-      <p>Selon le client, il faut imprimer la fiche de suivi, certains rapports, parfois tout en double… et ces cas changent souvent. Plutôt que d'écrire chaque cas dans le code, j'ai mis en place des <strong>règles stockées en base de données</strong> (imprimer les fichiers du dossier, les rapports de production, en double…) que l'on active et règle sans redéployer l'application. La fenêtre d'impression indique pour chaque fichier quelle règle l'a ajouté.</p>
+      <p>Selon le client, il faut imprimer la fiche de suivi, certains rapports, parfois tout en double… et ces cas changent souvent. Plutôt que d'écrire chaque cas dans le code, j'ai mis en place des <strong>règles stockées en base de données</strong> (imprimer les fichiers du dossier, les rapports de production, en double…) que l'on active et paramètre sans redéployer l'application. La fenêtre d'impression indique pour chaque fichier quelle règle l'a ajouté.</p>
 
       <h3>Apprendre d'une mise en production ratée</h3>
-      <p>Ma première mise en production s'est mal passée : j'ai mélangé les environnements de développement, de recette et de production, et publié de mauvaises versions. Depuis, je rédige pour chaque mise en production une <strong>liste d'étapes écrite à l'avance</strong> (base de données, versions, configuration, tests à faire après la mise à jour), que je valide d'abord en préproduction.</p>
+      <p>En juillet 2026, une mise à jour en production s'est mal passée : j'ai mélangé les environnements de développement, de recette et de production, et publié de mauvaises versions. Depuis, je rédige pour chaque mise en production une <strong>liste d'étapes écrite à l'avance</strong> (base de données, versions, configuration, tests à faire après la mise à jour), que je valide d'abord en préproduction.</p>
     </section>
 
     <section>
       <h2>Avec le recul : ce que je ferais autrement</h2>
       <ul>
         <li><strong>Écrire des tests automatisés dès le départ.</strong> Aujourd'hui, la non-régression repose surtout sur un cahier de tests manuels, et certaines parties du code n'ont aucun test unitaire. Chaque évolution demande donc de tout revérifier à la main. Je mettrais en place les tests en même temps que les premières fonctionnalités, quand c'est encore peu coûteux.</li>
-        <li><strong>Automatiser les mises en production.</strong> Ma mise en production ratée venait d'étapes manuelles enchaînées dans le mauvais ordre. Une liste écrite limite le risque, mais un <strong>pipeline de déploiement</strong> dans Azure DevOps, avec une configuration distincte par environnement, le supprimerait.</li>
-        <li><strong>Mesurer les performances avec des volumes réels.</strong> Le problème des 15 secondes n'est apparu qu'avec les premiers utilisateurs. J'aurais dû tester très tôt avec autant de dossiers qu'en production, et réfléchir dès la conception au cycle de vie des données : un dossier archivé n'a plus besoin d'être relu à chaque démarrage.</li>
+        <li><strong>Automatiser les mises en production.</strong> Cette mise en production ratée venait d'étapes manuelles enchaînées dans le mauvais ordre. Une liste écrite limite le risque, mais un <strong>pipeline de déploiement</strong> dans Azure DevOps, avec une configuration distincte par environnement, le supprimerait.</li>
+        <li><strong>Mesurer les performances avec des volumes réels.</strong> Le problème de lenteur n'est apparu qu'avec les premiers utilisateurs. J'aurais dû tester très tôt avec autant de dossiers qu'en production, et réfléchir dès la conception au cycle de vie des données : un dossier archivé n'a plus besoin d'être relu à chaque démarrage.</li>
         <li><strong>Faire tester l'application à l'atelier plus tôt.</strong> Les premiers vrais retours des opérateurs sont arrivés après plusieurs mois de développement, et ont fait apparaître des besoins importants que nous n'avions pas prévus (un état « en cours », un filtre par machine). Un prototype montré dès les premières semaines les aurait fait ressortir plus tôt.</li>
         <li><strong>Étendre un composant partagé plutôt que le copier.</strong> J'ai modifié une copie de l'explorateur de fichiers du framework de l'entreprise : elle ne profite plus de ses mises à jour. Je chercherais d'abord à ajouter des points d'extension au composant commun.</li>
       </ul>
@@ -136,7 +136,7 @@
         <li>Partir d'un <strong>besoin métier réel</strong> : une semaine passée à l'atelier pendant une période de forte activité m'a fait comprendre le travail des opérateurs mieux que n'importe quelle spécification.</li>
         <li>Penser <strong>performance</strong> dès qu'on touche aux données : un code juste peut rester inutilisable s'il est lent.</li>
         <li>Prendre en charge une application <strong>de bout en bout</strong> : développement, tests, documentation, déploiement et suivi des retours.</li>
-        <li>Écrire un code <strong>relisible par l'équipe</strong> : certaines revues de code m'ont demandé plusieurs dizaines de corrections, et c'est ce qui m'a le plus fait progresser.</li>
+        <li>Écrire un code <strong>lisible par toute l'équipe</strong> : certaines revues de code m'ont demandé plusieurs dizaines de corrections, et c'est ce qui m'a le plus fait progresser.</li>
       </ul>
     </section>
 

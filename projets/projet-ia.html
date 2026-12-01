@@ -69,7 +69,7 @@
     <section>
       <h2>Ce que fait l'application</h2>
       <ul>
-        <li><strong>Construire un réseau à la demande</strong> : on décrit sa forme par une simple ligne de texte, par exemple <code>1;5;5;1</code> (1 entrée, deux couches cachées de 5 neurones, 1 sortie).</li>
+        <li><strong>Construire un réseau à la demande</strong> : on décrit sa forme par une simple ligne de texte, par exemple <code>1;5;5;1</code> (1 entrée, 2 couches cachées de 5 neurones, 1 sortie).</li>
         <li><strong>Visualiser le réseau</strong> : chaque neurone est dessiné avec sa valeur actuelle, relié à ceux de la couche suivante ; l'affichage se recalcule et se centre selon la taille du réseau.</li>
         <li><strong>Entraîner le réseau</strong> : un bouton lance l'apprentissage sur un jeu de données, avec une barre de progression. Les réglages du nombre de boucles et de la vitesse sont déjà dans l'interface, mais pas encore reliés au calcul.</li>
         <li><strong>Garder l'interface fluide</strong> pendant les calculs, qui peuvent durer plusieurs secondes.</li>
@@ -97,7 +97,7 @@
       <p>Ma première version, en mars 2026, avait une structure écrite en dur dans le code : changer le nombre de neurones obligeait à réécrire les tableaux à la main. Dans la seconde version, la structure est <strong>générée automatiquement</strong> à partir de la description texte, et le code est séparé en couches : la logique du réseau d'un côté, sa création de l'autre, et l'affichage dans des contrôles WPF dédiés.</p>
 
       <h3>Ne pas figer l'écran pendant l'entraînement</h3>
-      <p>L'entraînement enchaîne un million de calculs (1 000 exemples × 1 000 boucles). Lancé tel quel, il bloquait la fenêtre jusqu'à la fin. J'ai rendu le traitement <strong>asynchrone</strong> et je redonne la main à l'interface toutes les 10 boucles : la barre de progression avance et l'application reste utilisable.</p>
+      <p>L'entraînement enchaîne un million de passages dans le réseau (1 000 exemples × 1 000 boucles). Lancé tel quel, il bloquait la fenêtre jusqu'à la fin. J'ai rendu le traitement <strong>asynchrone</strong> et je redonne la main à l'interface toutes les 10 boucles : la barre de progression avance et l'application reste utilisable.</p>
 
       <h3>Afficher un réseau qui change de taille</h3>
       <p>Un réseau de 3 neurones et un réseau de 30 ne tiennent pas dans le même espace. J'ai créé des <strong>contrôles personnalisés</strong> (neurone, liaison, réseau) qui calculent la position de chaque élément à partir du nombre de couches et de neurones, puis recentrent le dessin quand la fenêtre change de taille.</p>
@@ -125,7 +125,7 @@
     <section>
       <h2>Suite du projet</h2>
       <ul>
-        <li><strong>Neuroévolution</strong> : j'ai commencé une seconde approche, où le réseau ne se corrige plus par calcul d'erreur mais par sélection, comme dans la nature : on garde et on copie les réseaux qui obtiennent le meilleur score, en y ajoutant de petites variations.</li>
+        <li><strong>Neuroévolution</strong> : en parallèle, j'ai commencé une seconde approche, où le réseau ne se corrige plus par calcul d'erreur mais par sélection, comme dans la nature : on garde et on copie les réseaux qui obtiennent le meilleur score, en y ajoutant de petites variations. Elle fonctionne déjà dans la démo des voitures de l'<a href="../index.html">accueil</a>, en JavaScript ; la version C# est en cours.</li>
         <li>Entraîner le réseau sur des problèmes plus intéressants que la recopie, et afficher l'évolution de l'erreur sous forme de courbe.</li>
         <li>Colorer les liaisons selon la valeur de leur poids pour voir le réseau « apprendre » en direct.</li>
       </ul>
